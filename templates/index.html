@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Comparison Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: white;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .images-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .image-card {
+            text-align: center;
+            position: relative;
+        }
+        
+        .image-checkbox {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            z-index: 10;
+            accent-color: #333;
+        }
+        
+        .image-card.selected .image-wrapper {
+            border: 3px solid #333;
+            background: #fff;
+        }
+        
+        .model-label {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .image-wrapper {
+            width: 100%;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f5f5;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            transition: border 0.2s;
+        }
+        
+        .image-wrapper img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .image-name {
+            font-size: 11px;
+            color: #666;
+            word-break: break-all;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+        
+        .nav-info {
+            font-size: 14px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .jump-input {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .jump-input input {
+            width: 60px;
+            padding: 5px 8px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        .jump-input button {
+            padding: 5px 12px;
+            font-size: 12px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        
+        button:hover {
+            background: #f5f5f5;
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-export {
+            background: #333;
+            color: white;
+            border-color: #333;
+        }
+        
+        .btn-export:hover {
+            background: #555;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .search-box {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .search-box input {
+            padding: 8px 12px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 300px;
+            margin-right: 10px;
+        }
+        
+        .search-box button {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        
+        .set-selector {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        
+        .set-selector h3 {
+            margin-bottom: 10px;
+            font-size: 16px;
+            color: #333;
+        }
+        
+        .set-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .set-btn {
+            padding: 10px 20px;
+            font-size: 14px;
+            border: 2px solid #ccc;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+        
+        .set-btn:hover {
+            background: #f5f5f5;
+            border-color: #999;
+        }
+        
+        .set-btn.active {
+            background: #333;
+            color: white;
+            border-color: #333;
+        }
+        
+        .export-selector {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 8px;
+            border: 1px solid #ffc107;
+        }
+        
+        .export-selector h3 {
+            margin-bottom: 10px;
+            font-size: 16px;
+            color: #333;
+        }
+        
+        .selected-count {
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .selected-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        
+        .selected-item {
+            padding: 5px;
+            font-size: 12px;
+            color: #333;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .selected-item:last-child {
+            border-bottom: none;
+        }
+        
+        .prompt-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border-left: 4px solid #333;
+            position: relative;
+        }
+        
+        .prompt-section.selected {
+            border-left-color: #333;
+            background: #e8f4f8;
+        }
+        
+        .prompt-section strong {
+            color: #333;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .prompt-text {
+            font-size: 16px;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .images-container-wrapper {
+            position: relative;
+        }
+        
+        .select-all-checkbox {
+            position: absolute;
+            top: -35px;
+            right: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .select-all-checkbox input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="set-selector">
+            <h3>Select Model Set:</h3>
+            <div class="set-buttons" id="set-buttons">
+                {% for set_id, set_info in model_sets.items() %}
+                <button class="set-btn {% if set_id == current_set %}active{% endif %}" 
+                        onclick="switchSet({{ set_id }})" 
+                        id="set-btn-{{ set_id }}">
+                    Set {{ set_id }}: {{ set_info.name }}
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="search-box">
+            <input type="text" id="image-name-input" placeholder="Enter image name (e.g., image_0001.jpg)" />
+            <button onclick="loadImageByName()">Load Image</button>
+        </div>
+        
+        <div id="content">
+            <div class="loading">Loading images...</div>
+        </div>
+        
+        <div class="export-selector">
+            <h3>Selected Images for Download:</h3>
+            <div class="selected-count" id="selected-count">0 images selected</div>
+            <div class="selected-list" id="selected-list" style="display: none;">
+                <!-- Selected images will be listed here -->
+            </div>
+            <button class="btn-export" onclick="downloadImages()" id="btn-export" disabled>Download Selected Images</button>
+            <button onclick="clearSelection()" style="margin-left: 10px;">Clear Selection</button>
+        </div>
+        
+        <div class="controls">
+            <div class="nav-info">
+                <span id="nav-text">Image <strong id="current-index">1</strong> of <strong id="total-count">{{ total_images }}</strong></span>
+                <div class="jump-input">
+                    <span>Jump to:</span>
+                    <input type="number" id="jump-input" min="1" max="{{ total_images }}" value="1" />
+                    <button onclick="jumpToImage()">Go</button>
+                </div>
+            </div>
+            <div>
+                <button id="btn-prev" onclick="previousImage()">← Previous</button>
+                <button id="btn-next" onclick="nextImage()">Next →</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const totalImages = {{ total_images }};
+        const modelSets = {{ model_sets | tojson }};
+        let currentSet = {{ current_set }};
+        let currentIndex = 0;
+        let currentImageName = null;  // Track current image name (for direct loading)
+        let isMetadataMode = true;  // Whether we're browsing metadata or direct image names
+        let selectedImages = new Map();  // Track selected images: key = "setId_imageName", value = {setId, imageName, index, prompt, modelLabel}
+        let imageDataCache = new Map();  // Cache image data by selection key for checkbox handlers
+        
+        function switchSet(setId) {
+            if (!modelSets[setId]) {
+                console.error('Invalid set ID:', setId);
+                return;
+            }
+            
+            // Update active button
+            document.querySelectorAll('.set-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`set-btn-${setId}`).classList.add('active');
+            
+            // Update current set
+            currentSet = setId;
+            
+            // Reload current image with new set
+            if (isMetadataMode && currentIndex >= 0) {
+                renderImageSet(currentIndex);
+            } else if (currentImageName) {
+                loadImageByName();
+            }
+        }
+        
+        function updateButtons() {
+            if (isMetadataMode) {
+                document.getElementById('btn-prev').disabled = currentIndex === 0;
+                document.getElementById('btn-next').disabled = currentIndex === totalImages - 1;
+            } else {
+                // In direct mode, disable prev/next (or implement increment/decrement logic)
+                document.getElementById('btn-prev').disabled = true;
+                document.getElementById('btn-next').disabled = true;
+            }
+        }
+        
+        function updateNavText() {
+            const navText = document.getElementById('nav-text');
+            const jumpInput = document.getElementById('jump-input');
+            if (isMetadataMode) {
+                navText.innerHTML = `Image <strong>${currentIndex + 1}</strong> of <strong>${totalImages}</strong>`;
+                if (jumpInput) {
+                    jumpInput.value = currentIndex + 1;
+                    jumpInput.disabled = false;
+                }
+            } else {
+                navText.innerHTML = `Image: <strong>${currentImageName || 'N/A'}</strong>`;
+                if (jumpInput) {
+                    jumpInput.value = '';
+                    jumpInput.disabled = true;
+                }
+            }
+        }
+        
+        function renderImageSet(index) {
+            if (index < 0 || index >= totalImages) return;
+            
+            currentIndex = index;
+            isMetadataMode = true;
+            currentImageName = null;
+            const contentDiv = document.getElementById('content');
+            
+            updateNavText();
+            updateButtons();
+            
+            contentDiv.innerHTML = '<div class="loading">Loading images...</div>';
+            
+            fetch(`/api/images/${index}?set=${currentSet}`)
+                .then(response => response.json())
+                .then(data => {
+                    currentImageName = data.image_name;
+                    renderImages(data);
+                })
+                .catch(error => {
+                    console.error('Error loading images:', error);
+                    contentDiv.innerHTML = '<div class="loading" style="color: red;">Error loading images.</div>';
+                });
+        }
+        
+        function loadImageByName() {
+            const imageName = document.getElementById('image-name-input').value.trim();
+            if (!imageName) {
+                alert('Please enter an image name');
+                return;
+            }
+            
+            isMetadataMode = false;
+            currentImageName = imageName;
+            const contentDiv = document.getElementById('content');
+            
+            updateNavText();
+            updateButtons();
+            
+            contentDiv.innerHTML = '<div class="loading">Loading images...</div>';
+            
+            // Encode image name for URL
+            const encodedName = encodeURIComponent(imageName);
+            fetch(`/api/images/by-name/${encodedName}?set=${currentSet}`)
+                .then(response => response.json())
+                .then(data => {
+                    renderImages(data);
+                })
+                .catch(error => {
+                    console.error('Error loading images:', error);
+                    contentDiv.innerHTML = '<div class="loading" style="color: red;">Error loading images. Image may not exist.</div>';
+                });
+        }
+        
+        function getSelectionKey(setId, imageName) {
+            return `${setId}_${imageName}`;
+        }
+        
+        function togglePromptSelection(setId, imageName, index, prompt, allImages, subfolder = null) {
+            console.log('togglePromptSelection called with:', {setId, imageName, index, prompt, allImagesLength: Array.isArray(allImages) ? allImages.length : 'not array', subfolder});
+            
+            const key = getSelectionKey(setId, imageName);
+            const selectAllCheckbox = document.getElementById(`checkbox-select-all-${key}`);
+            
+            // Parse allImages if it's a string (JSON)
+            let imagesArray = allImages;
+            if (typeof allImages === 'string') {
+                try {
+                    imagesArray = JSON.parse(allImages);
+                } catch (e) {
+                    console.error('Error parsing allImages:', e, allImages);
+                    alert('Error selecting images. Please try again.');
+                    return;
+                }
+            }
+            
+            // Ensure imagesArray is an array
+            if (!Array.isArray(imagesArray)) {
+                console.error('allImages is not an array:', imagesArray);
+                alert('Error: Invalid image data.');
+                return;
+            }
+            
+            // If subfolder not provided, try to get it from cached data
+            if (!subfolder) {
+                const cachedData = imageDataCache.get(getSelectionKey(setId, imageName));
+                subfolder = cachedData ? (cachedData.subfolder || null) : null;
+            }
+            
+            if (selectedImages.has(key)) {
+                // Deselect all 4 images for this prompt
+                selectedImages.delete(key);
+                if (selectAllCheckbox) selectAllCheckbox.checked = false;
+                document.querySelector(`.prompt-section[data-key="${key}"]`)?.classList.remove('selected');
+            } else {
+                // Select all 4 images for this prompt
+                const selectedModels = [];
+                
+                if (Array.isArray(imagesArray) && imagesArray.length > 0) {
+                    imagesArray.forEach((imgInfo) => {
+                        selectedModels.push({
+                            setId: setId,
+                            imageName: imageName,
+                            index: index,
+                            prompt: prompt,
+                            modelLabel: imgInfo.model_label,
+                            modelIndex: imgInfo.model_index,
+                            subfolder: subfolder  // Include subfolder for HPSV2 sets
+                        });
+                    });
+                } else {
+                    console.error('Invalid imagesArray:', imagesArray, 'Type:', typeof imagesArray);
+                    alert('Error: No images to select.');
+                    return;
+                }
+                
+                if (selectedModels.length > 0) {
+                    selectedImages.set(key, {
+                        setId: setId,
+                        imageName: imageName,
+                        index: index,
+                        prompt: prompt,
+                        models: selectedModels
+                    });
+                    
+                    if (selectAllCheckbox) selectAllCheckbox.checked = true;
+                    document.querySelector(`.prompt-section[data-key="${key}"]`)?.classList.add('selected');
+                } else {
+                    console.error('No models to select');
+                    return;
+                }
+            }
+            
+            console.log('Selection updated. Total selected:', selectedImages.size);
+            updateSelectionUI();
+        }
+        
+        function updateSelectionUI() {
+            const count = selectedImages.size;
+            const countEl = document.getElementById('selected-count');
+            const listEl = document.getElementById('selected-list');
+            const exportBtn = document.getElementById('btn-export');
+            
+            console.log('updateSelectionUI called. Count:', count);
+            
+            countEl.textContent = `${count} prompt${count !== 1 ? 's' : ''} selected (${count * 4} images)`;
+            
+            // Enable/disable export button
+            if (exportBtn) {
+                const shouldDisable = count === 0;
+                exportBtn.disabled = shouldDisable;
+                if (shouldDisable) {
+                    exportBtn.style.opacity = '0.5';
+                    exportBtn.style.cursor = 'not-allowed';
+                } else {
+                    exportBtn.style.opacity = '1';
+                    exportBtn.style.cursor = 'pointer';
+                }
+                console.log('Export button state - disabled:', exportBtn.disabled, 'Count:', count);
+            } else {
+                console.error('Export button not found!');
+            }
+            
+            if (count > 0) {
+                listEl.style.display = 'block';
+                let listHtml = '';
+                // Group by set
+                const bySet = {};
+                selectedImages.forEach((info, key) => {
+                    if (!bySet[info.setId]) {
+                        bySet[info.setId] = [];
+                    }
+                    bySet[info.setId].push(info);
+                });
+                
+                Object.keys(bySet).sort().forEach(setId => {
+                    const setInfo = modelSets[setId];
+                    listHtml += `<div style="font-weight: bold; margin-top: 5px;">Set ${setId}: ${setInfo.name}</div>`;
+                    bySet[setId].forEach(info => {
+                        listHtml += `<div class="selected-item">${info.imageName}</div>`;
+                    });
+                });
+                listEl.innerHTML = listHtml;
+            } else {
+                listEl.style.display = 'none';
+            }
+        }
+        
+        function clearSelection() {
+            selectedImages.clear();
+            // Uncheck all checkboxes
+            document.querySelectorAll('.select-all-checkbox input').forEach(cb => {
+                cb.checked = false;
+            });
+            document.querySelectorAll('.prompt-section').forEach(section => {
+                section.classList.remove('selected');
+            });
+            updateSelectionUI();
+        }
+        
+        function renderImages(data) {
+            let html = '';
+            
+            const selectionKey = getSelectionKey(data.set_id, data.image_name);
+            const isSelected = selectedImages.has(selectionKey);
+            const promptEscaped = data.prompt ? escapeHtml(data.prompt).replace(/'/g, "\\'") : 'null';
+            const imageNameEscaped = escapeHtml(data.image_name).replace(/'/g, "\\'");
+            const allImagesJson = JSON.stringify(data.images).replace(/'/g, "\\'");
+            
+            // Display prompt if available
+            if (data.prompt) {
+                html += `
+                    <div class="prompt-section ${isSelected ? 'selected' : ''}" data-key="${selectionKey}">
+                        <strong>Prompt:</strong>
+                        <div class="prompt-text">${escapeHtml(data.prompt)}</div>
+                    </div>
+                `;
+            }
+            
+            html += '<div class="images-container-wrapper">';
+            if (data.images.length > 0) {
+                // Store image data in cache for easy access by checkbox handler
+                imageDataCache.set(selectionKey, {
+                    setId: data.set_id,
+                    imageName: data.image_name,
+                    index: isMetadataMode ? currentIndex : null,
+                    prompt: data.prompt || null,
+                    subfolder: data.subfolder || null,  // Include subfolder for HPSV2 sets
+                    images: data.images
+                });
+                
+                html += `
+                    <div class="select-all-checkbox">
+                        <input type="checkbox" 
+                               id="checkbox-select-all-${selectionKey}"
+                               class="select-all-checkbox-input"
+                               ${isSelected ? 'checked' : ''}
+                               data-selection-key="${selectionKey}" />
+                        <label for="checkbox-select-all-${selectionKey}">Select all ${data.images.length} images</label>
+                    </div>
+                `;
+            }
+            
+            html += '<div class="images-container">';
+            
+            data.images.forEach((imgInfo) => {
+                html += `
+                    <div class="image-card">
+                        <div class="model-label">${escapeHtml(imgInfo.model_label)}</div>
+                        <div class="image-wrapper">
+                            <img src="${imgInfo.url}" alt="${escapeHtml(data.image_name)}" loading="lazy" 
+                                 onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2RkZCIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5OTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5FcnJvciBMb2FkaW5nPC90ZXh0Pjwvc3ZnPg=='" />
+                        </div>
+                        <div class="image-name">${escapeHtml(data.image_name)}</div>
+                    </div>
+                `;
+            });
+            
+            html += '</div></div>';
+            document.getElementById('content').innerHTML = html;
+            
+            // Update grid columns based on number of images
+            const imagesContainer = document.querySelector('.images-container');
+            if (imagesContainer && data.images.length > 0) {
+                imagesContainer.style.gridTemplateColumns = `repeat(${data.images.length}, 1fr)`;
+            }
+            
+            // Update selection UI after rendering to ensure button state is correct
+            // (Event delegation handles checkbox clicks - see document-level listener)
+            updateSelectionUI();
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function nextImage() {
+            if (isMetadataMode && currentIndex < totalImages - 1) {
+                renderImageSet(currentIndex + 1);
+            }
+        }
+        
+        function previousImage() {
+            if (isMetadataMode && currentIndex > 0) {
+                renderImageSet(currentIndex - 1);
+            }
+        }
+        
+        function jumpToImage() {
+            const jumpInput = document.getElementById('jump-input');
+            const targetIndex = parseInt(jumpInput.value);
+            
+            if (isNaN(targetIndex) || targetIndex < 1 || targetIndex > totalImages) {
+                alert(`Please enter a number between 1 and ${totalImages}`);
+                jumpInput.value = currentIndex + 1;
+                return;
+            }
+            
+            // Convert from 1-based (user input) to 0-based (array index)
+            renderImageSet(targetIndex - 1);
+        }
+        
+        function downloadImages() {
+            if (selectedImages.size === 0) {
+                alert('Please select at least one prompt to download');
+                return;
+            }
+            
+            const btn = document.getElementById('btn-export');
+            const originalText = btn.textContent;
+            btn.textContent = 'Downloading Images...';
+            btn.disabled = true;
+            
+            // Convert selected prompts to array of all images (all 4 models per prompt)
+            const selectedArray = [];
+            selectedImages.forEach((info) => {
+                // Add all 4 models for this prompt
+                if (info.models && info.models.length > 0) {
+                    selectedArray.push(...info.models);
+                }
+            });
+            
+            if (selectedArray.length === 0) {
+                alert('No images to download. Please select at least one prompt.');
+                btn.textContent = originalText;
+                btn.disabled = false;
+                return;
+            }
+            
+            console.log('Downloading', selectedArray.length, 'images from', selectedImages.size, 'prompts');
+            
+            const payload = {
+                selected_images: selectedArray
+            };
+            
+            fetch('/api/download-images', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(async response => {
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error || `Failed to download images: ${response.status}`);
+                }
+                return response.blob();
+            })
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                // Use timestamp format matching server (HH-MM)
+                const now = new Date();
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                a.download = `selected_images_${hours}-${minutes}.zip`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                
+                btn.textContent = originalText;
+                btn.disabled = false;
+            })
+            .catch(error => {
+                console.error('Error downloading images:', error);
+                alert(`Error downloading images: ${error.message || 'Please try again.'}`);
+                btn.textContent = originalText;
+                btn.disabled = false;
+            });
+        }
+        
+        // Allow Enter key in search box
+        document.getElementById('image-name-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                loadImageByName();
+            }
+        });
+        
+        // Allow Enter key in jump input
+        document.getElementById('jump-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                jumpToImage();
+            }
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                nextImage();
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                previousImage();
+            }
+        });
+        
+        // Use event delegation for checkbox clicks (more reliable)
+        document.addEventListener('change', function(e) {
+            if (e.target && e.target.classList.contains('select-all-checkbox-input')) {
+                const selectionKey = e.target.getAttribute('data-selection-key');
+                const cachedData = imageDataCache.get(selectionKey);
+                
+                if (!cachedData) {
+                    console.error('No cached data found for selection key:', selectionKey);
+                    return;
+                }
+                
+                console.log('Checkbox changed via delegation for:', selectionKey);
+                togglePromptSelection(
+                    cachedData.setId,
+                    cachedData.imageName,
+                    cachedData.index,
+                    cachedData.prompt,
+                    cachedData.images,
+                    cachedData.subfolder || null
+                );
+            }
+        });
+        
+        // Initialize button state on page load
+        updateSelectionUI();
+        
+        renderImageSet(0);
+    </script>
+</body>
+</html>
